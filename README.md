@@ -5,7 +5,7 @@ Extensión para navegadores basados en Chromium que manda un mensaje a los conta
 ## Instalación
 
 1. Descargá o cloná este repositorio.
-2. Abrí la página de extensiones del navegador y activá **Modo de desarrollador**.
+2. Abrí la página de extensiones del navegador (brave://extensions/ por ejemplo) y activá **Modo de desarrollador**.
 3. Tocá **Cargar descomprimida** y elegí la carpeta del proyecto.
 4. Iniciá sesión en las redes que vayas a usar, en ese mismo navegador.
 5. Hacé clic en el ícono de la extensión, configurá redes, contactos, mensajes, días y hora.
