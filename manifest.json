@@ -1,0 +1,15 @@
+{
+  "manifest_version": 3,
+  "name": "Racha Bot",
+  "version": "0.1.0",
+  "description": "Envía un mensaje diario a los contactos que elijas en TikTok, Instagram o WhatsApp Web.",
+  "permissions": ["alarms", "storage", "scripting", "power"],
+  "host_permissions": [
+    "https://www.tiktok.com/*",
+    "https://www.instagram.com/*",
+    "https://web.whatsapp.com/*"
+  ],
+  "background": { "service_worker": "background.js" },
+  "options_page": "opciones.html",
+  "action": { "default_title": "Racha Bot" }
+}

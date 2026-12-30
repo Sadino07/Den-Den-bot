@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Racha Bot</title>
+<style>
+  body { font: 15px/1.5 system-ui, sans-serif; max-width: 600px; margin: 32px auto; padding: 0 16px; }
+  fieldset { margin-top: 16px; border: 1px solid #ccc; border-radius: 8px; }
+  legend { font-weight: 600; }
+  label.titulo { display: block; margin-top: 16px; font-weight: 600; }
+  textarea, input[type=number] { width: 100%; box-sizing: border-box; font: inherit; padding: 8px; }
+  .dias label { margin-right: 10px; }
+  button { font: inherit; padding: 8px 14px; margin: 16px 8px 0 0; }
+  pre { white-space: pre-wrap; background: #f3f3f3; padding: 12px; min-height: 60px; }
+</style>
+</head>
+<body>
+  <h1>Racha Bot</h1>
+  <p>Escribí cada contacto en una línea, con el nombre tal cual aparece en la lista de chats.</p>
+  <div id="redes"></div>
+  <label class="titulo" for="mensajes">Mensajes (uno por línea, se elige uno al azar)</label>
+  <textarea id="mensajes" rows="5"></textarea>
+  <fieldset class="dias">
+    <legend>Días</legend>
+    <div id="dias"></div>
+  </fieldset>
+  <label class="titulo" for="hora">Enviar a partir de esta hora (0 a 23)</label>
+  <input id="hora" type="number" min="0" max="23">
+  <p><label><input id="activo" type="checkbox"> Envío automático activado</label></p>
+  <button id="guardar">Guardar</button>
+  <button id="prueba">Probar sin enviar</button>
+  <button id="ahora">Enviar ahora</button>
+  <h2>Registro</h2>
+  <pre id="registro"></pre>
+  <script src="redes.js"></script>
+  <script src="opciones.js"></script>
+</body>
+</html>
