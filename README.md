@@ -1,4 +1,4 @@
-# Racha Bot
+# <img src="iconos/icono-48.png" alt="" width="40"> Den-Den-Bot
 
 Extensión para navegadores basados en Chromium que manda un mensaje a los contactos que elijas, los días y a partir de la hora que configures. Sirve para no cortar una racha cuando no tenés el celular.
 

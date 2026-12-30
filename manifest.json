@@ -1,6 +1,6 @@
 {
   "manifest_version": 3,
-  "name": "Racha Bot",
+  "name": "Den-Den-Bot",
   "version": "0.1.0",
   "description": "Envía un mensaje diario a los contactos que elijas en TikTok, Instagram o WhatsApp Web.",
   "permissions": ["alarms", "storage", "scripting", "power"],
@@ -11,5 +11,18 @@
   ],
   "background": { "service_worker": "background.js" },
   "options_page": "opciones.html",
-  "action": { "default_title": "Racha Bot" }
+  "icons": {
+    "16": "iconos/icono-16.png",
+    "32": "iconos/icono-32.png",
+    "48": "iconos/icono-48.png",
+    "128": "iconos/icono-128.png"
+  },
+  "action": {
+    "default_title": "Den-Den-Bot",
+    "default_icon": {
+      "16": "iconos/icono-16.png",
+      "32": "iconos/icono-32.png",
+      "48": "iconos/icono-48.png"
+    }
+  }
 }
