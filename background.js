@@ -1,7 +1,8 @@
 importScripts("redes.js", "pagina.js");
 
 const MAX_INTENTOS = 4; // por contacto y por día, para no insistir sin fin
-const CONFIG_INICIAL = { redes: {}, mensajes: [], hora: 12, dias: [0, 1, 2, 3, 4, 5, 6], activo: false };
+const ESPERA_REINTENTO = 15 * 60 * 1000; // entre intentos fallidos del envío diario
+const CONFIG_INICIAL = { redes: {}, mensajes: [], hora: 12, minuto: 0, dias: [0, 1, 2, 3, 4, 5, 6], activo: false };
 let ocupado = false;
 
 const hoy = () => new Date().toLocaleDateString("sv-SE"); // AAAA-MM-DD local
@@ -58,7 +59,8 @@ async function correr(modo) {
     const { config, estado } = await leer();
     if (modo === "diario") {
       const ahora = new Date();
-      if (!config.activo || !config.dias.includes(ahora.getDay()) || ahora.getHours() < config.hora) return;
+      const antesDeHora = ahora.getHours() * 60 + ahora.getMinutes() < config.hora * 60 + (config.minuto || 0);
+      if (!config.activo || !config.dias.includes(ahora.getDay()) || antesDeHora) return;
     }
     const tareas = Object.entries(config.redes)
       .filter(([id, r]) => REDES[id] && r.activa)
@@ -75,6 +77,7 @@ async function correr(modo) {
       // Solo el envío diario saltea a quien ya recibió hoy. "Enviar ahora" avisa antes y reenvía.
       if (modo === "diario" && previo.enviado) continue;
       if (modo === "diario" && previo.intentos >= MAX_INTENTOS) { fallo = true; continue; }
+      if (modo === "diario" && Date.now() - (previo.ultimo || 0) < ESPERA_REINTENTO) { fallo = true; continue; }
 
       const texto = config.mensajes[Math.floor(Math.random() * config.mensajes.length)];
       let r;
@@ -85,6 +88,7 @@ async function correr(modo) {
       }
       if (modo !== "prueba") {
         previo.intentos++;
+        previo.ultimo = Date.now();
         // "quizas": se apretó enviar pero no se pudo confirmar. No se reintenta, para no duplicar.
         previo.enviado = previo.enviado || r.ok || !!r.quizas; // un reenvío fallido no borra el anterior
         estado[clave] = previo;
@@ -105,7 +109,8 @@ async function preparar() {
   const { config } = await leer();
   if (config.activo) chrome.power.requestKeepAwake("system"); // que la PC no se suspenda
   else chrome.power.releaseKeepAwake();
-  if (!(await chrome.alarms.get("tic"))) chrome.alarms.create("tic", { periodInMinutes: 15 });
+  // Revisa cada minuto, para respetar los minutos elegidos.
+  if ((await chrome.alarms.get("tic"))?.periodInMinutes !== 1) chrome.alarms.create("tic", { periodInMinutes: 1 });
 }
 
 chrome.alarms.onAlarm.addListener(async () => {

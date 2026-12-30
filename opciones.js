@@ -21,7 +21,7 @@ async function cargar() {
   }
   for (const [n] of DIAS) $(`dia-${n}`).checked = config?.dias?.includes(n) ?? true;
   $("mensajes").value = (config?.mensajes || ["holaa 🔥", "racha!! 🔥", "buen día ✨"]).join("\n");
-  $("hora").value = config?.hora ?? 12;
+  $("hora").value = [config?.hora ?? 12, config?.minuto ?? 0].map((n) => String(n).padStart(2, "0")).join(":");
   $("activo").checked = config?.activo ?? false;
   $("registro").textContent = (registro || []).join("\n");
 }
@@ -31,11 +31,13 @@ function armarConfig() {
   for (const id of Object.keys(REDES)) {
     redes[id] = { activa: $(`activa-${id}`).checked, contactos: lineas(`contactos-${id}`) };
   }
+  const [hora, minuto] = ($("hora").value || "12:00").split(":").map(Number);
   return {
     redes,
     mensajes: lineas("mensajes"),
     dias: DIAS.map(([n]) => n).filter((n) => $(`dia-${n}`).checked),
-    hora: Math.min(23, Math.max(0, parseInt($("hora").value, 10) || 0)),
+    hora,
+    minuto,
     activo: $("activo").checked,
   };
 }
@@ -55,6 +57,16 @@ $("ahora").onclick = async () => {
   if (!confirm(`Se va a mandar un mensaje ahora a: ${destinos.map((d) => d.nombre).join(", ") || "nadie"}${aviso}`)) return;
   await guardar();
   chrome.runtime.sendMessage("ahora");
+};
+// Borra la marca de "ya enviado hoy" para probar el envío automático otra vez.
+$("repetir").onclick = async () => {
+  if (!$("activo").checked) return alert("Primero marcá «Envío automático activado».");
+  if (!$(`dia-${new Date().getDay()}`).checked) return alert("Hoy no está entre los días elegidos.");
+  const hora = $("hora").value || "12:00";
+  if (!confirm(`El envío automático va a volver a mandar hoy a las ${hora} (o en un minuto, si ya pasó). A quien ya recibió le llega otro mensaje.`)) return;
+  await guardar();
+  await chrome.storage.local.remove("estado");
+  chrome.runtime.sendMessage("config");
 };
 chrome.storage.onChanged.addListener((c) => {
   if (c.registro) $("registro").textContent = c.registro.newValue.join("\n");

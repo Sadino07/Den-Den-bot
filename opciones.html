@@ -9,7 +9,7 @@
   fieldset { margin-top: 16px; border: 1px solid #ccc; border-radius: 8px; }
   legend { font-weight: 600; }
   label.titulo { display: block; margin-top: 16px; font-weight: 600; }
-  textarea, input[type=number] { width: 100%; box-sizing: border-box; font: inherit; padding: 8px; }
+  textarea, input[type=time] {width: 100%; box-sizing: border-box; font: inherit; padding: 8px; }
   .dias label { margin-right: 10px; }
   button { font: inherit; padding: 8px 14px; margin: 16px 8px 0 0; }
   pre { white-space: pre-wrap; background: #f3f3f3; padding: 12px; min-height: 60px; }
@@ -25,12 +25,13 @@
     <legend>Días</legend>
     <div id="dias"></div>
   </fieldset>
-  <label class="titulo" for="hora">Enviar a partir de esta hora (0 a 23)</label>
-  <input id="hora" type="number" min="0" max="23">
+  <label class="titulo" for="hora">Enviar a partir de esta hora</label>
+  <input id="hora" type="time">
   <p><label><input id="activo" type="checkbox"> Envío automático activado</label></p>
   <button id="guardar">Guardar</button>
   <button id="prueba">Probar sin enviar</button>
   <button id="ahora">Enviar ahora</button>
+  <button id="repetir">Repetir envío de hoy</button>
   <h2>Registro</h2>
   <pre id="registro"></pre>
   <script src="redes.js"></script>
