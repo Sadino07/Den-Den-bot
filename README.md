@@ -13,6 +13,16 @@ Extensión para navegadores basados en Chromium que manda un mensaje a los conta
 
 La computadora tiene que quedar prendida, con el navegador abierto y las sesiones iniciadas.
 
+## Cómo escribir los contactos
+
+Uno por línea, con el nombre tal cual aparece en la lista de chats, emojis incluidos. Las mayúsculas no importan. Si dos chats tienen el mismo nombre, no se envía nada.
+
+En WhatsApp Web:
+
+- Si tenés agendado el contacto, usá el nombre con el que lo guardaste.
+- Si no, escribí el número igual que se ve en la lista, con el `+`, los espacios y los guiones.
+- Conviene fijar el chat arriba, para que esté a la vista en la lista.
+
 ## Si una red no funciona
 
 **Probar sin enviar** deja en el registro una descripción de cómo está armada la página. Con eso se ajustan los selectores en [`redes.js`](redes.js). El diagnóstico no copia mensajes, pero revisalo antes de compartirlo.
