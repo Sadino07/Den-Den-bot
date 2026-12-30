@@ -45,10 +45,14 @@ const guardar = () => chrome.storage.local.set({ config: armarConfig() });
 $("guardar").onclick = async () => { await guardar(); chrome.runtime.sendMessage("config"); };
 $("prueba").onclick = async () => { await guardar(); chrome.runtime.sendMessage("prueba"); };
 $("ahora").onclick = async () => {
+  const { estado } = await chrome.storage.local.get("estado");
+  const hoy = new Date().toLocaleDateString("sv-SE");
   const destinos = Object.entries(armarConfig().redes)
     .filter(([, r]) => r.activa)
-    .flatMap(([id, r]) => r.contactos.map((c) => `${c} (${REDES[id].titulo})`));
-  if (!confirm(`Se va a mandar un mensaje ahora a: ${destinos.join(", ") || "nadie"}`)) return;
+    .flatMap(([id, r]) => r.contactos.map((c) => ({ nombre: `${c} (${REDES[id].titulo})`, previo: estado?.[`${id}:${c}`] })));
+  const repetidos = destinos.filter(({ previo }) => previo?.dia === hoy && previo.enviado).map((d) => d.nombre);
+  const aviso = repetidos.length ? `\n\nOjo: hoy ya se le envió a ${repetidos.join(", ")}. Si aceptás, le llega otro.` : "";
+  if (!confirm(`Se va a mandar un mensaje ahora a: ${destinos.map((d) => d.nombre).join(", ") || "nadie"}${aviso}`)) return;
   await guardar();
   chrome.runtime.sendMessage("ahora");
 };

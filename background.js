@@ -47,7 +47,10 @@ async function procesar(red, contacto, texto, enviar) {
 
 // modo: "diario" (alarma), "ahora" (botón) o "prueba" (no envía nada)
 async function correr(modo) {
-  if (ocupado) return;
+  if (ocupado) {
+    if (modo !== "diario") await anotar("Todavía hay un envío en curso; esperá un minuto y probá de nuevo.");
+    return;
+  }
   ocupado = true;
   // Evita que el navegador duerma el service worker a mitad de un envío.
   const latido = setInterval(() => chrome.runtime.getPlatformInfo(), 20000);
@@ -69,7 +72,8 @@ async function correr(modo) {
     for (const { id, contacto } of tareas) {
       const clave = `${id}:${contacto}`;
       const previo = estado[clave]?.dia === hoy() ? estado[clave] : { dia: hoy(), enviado: false, intentos: 0 };
-      if (modo !== "prueba" && previo.enviado) continue;
+      // Solo el envío diario saltea a quien ya recibió hoy. "Enviar ahora" avisa antes y reenvía.
+      if (modo === "diario" && previo.enviado) continue;
       if (modo === "diario" && previo.intentos >= MAX_INTENTOS) { fallo = true; continue; }
 
       const texto = config.mensajes[Math.floor(Math.random() * config.mensajes.length)];
@@ -82,7 +86,7 @@ async function correr(modo) {
       if (modo !== "prueba") {
         previo.intentos++;
         // "quizas": se apretó enviar pero no se pudo confirmar. No se reintenta, para no duplicar.
-        previo.enviado = r.ok || !!r.quizas;
+        previo.enviado = previo.enviado || r.ok || !!r.quizas; // un reenvío fallido no borra el anterior
         estado[clave] = previo;
         await chrome.storage.local.set({ estado });
       }
